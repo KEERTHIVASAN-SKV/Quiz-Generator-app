@@ -10,7 +10,7 @@ Generate quizzes automatically from PDFs and notes using AI. Upload your study m
 
 - 📄 **PDF Upload** - Extract text from PDF files automatically
 - ✍️ **Text Input** - Paste your notes directly
-- 🤖 **AI-Powered** - Uses Groq API (Llama 3.3 70B) for intelligent question generation
+- 🤖 **AI-Powered** - Uses Groq API (Llama 4 Scout 17B) for intelligent question generation
 - 🎯 **4 Quiz Types**:
   - Multiple Choice (4 options)
   - True/False (2 options)
@@ -31,6 +31,15 @@ Answer questions with a clean interface, no spoilers during the quiz.
 
 ### View Results
 Get your score with detailed explanations and correct answers.
+
+## 🤖 AI Model
+
+This application uses **Llama 4 Scout 17B (16e-instruct)** via Groq's API for:
+- Intelligent text extraction and comprehension from PDFs and notes
+- Context-aware question generation across multiple quiz types
+- High-quality explanations for each answer
+
+The model is optimized for educational content and provides fast inference through Groq's infrastructure.
 
 ## 🛠️ Tech Stack
 

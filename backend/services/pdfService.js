@@ -8,13 +8,14 @@ export const extractTextFromPDF = async (buffer) => {
       throw new Error('PDF appears to be empty or contains no readable text');
     }
 
-    // Clean up the text
+    // Clean up the text while preserving structure for better AI comprehension
     const cleanText = data.text
       .replace(/\s+/g, ' ')  // Replace multiple spaces with single space
-      .replace(/\n{3,}/g, '\n\n')  // Replace multiple newlines
+      .replace(/\n{3,}/g, '\n\n')  // Replace multiple newlines with double newline
+      .replace(/[^\S\n]+/g, ' ')  // Normalize whitespace except newlines
       .trim();
 
-    console.log(`📊 PDF Stats: ${data.numpages} pages, ${cleanText.length} characters`);
+    console.log(`📊 PDF Stats: ${data.numpages} pages, ${cleanText.length} characters extracted`);
     
     return cleanText;
   } catch (error) {
