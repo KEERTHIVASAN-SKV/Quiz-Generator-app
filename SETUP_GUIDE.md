@@ -1,7 +1,7 @@
 # 🚀 Quick Setup Guide - AI Quiz Generator
 
 ## Model Information
-This application uses **meta-llama/llama-4-scout-17b-16e-instruct** via Groq API for:
+This application uses **openai/gpt-oss-120b** via Groq API for:
 - PDF text extraction and comprehension
 - Intelligent quiz question generation
 - Educational content analysis
@@ -59,7 +59,7 @@ net start MongoDB
 sudo systemctl start mongod
 ```
 
-### 5. Test Llama 4 Scout Integration
+### 5. Test GPT OSS 120B Integration
 
 Before starting the full app, test the AI model:
 
@@ -70,7 +70,7 @@ node test-llama4-scout.js
 
 You should see:
 - ✅ Connection to Groq API
-- Model confirmation: meta-llama/llama-4-scout-17b-16e-instruct
+- Model confirmation: openai/gpt-oss-120b
 - Sample quiz generated with 3 questions
 
 ### 6. Start the Application
@@ -117,7 +117,7 @@ Frontend runs on http://localhost:3000
 - Check file permissions
 
 ### Model Not Found
-If you get a model error, the Llama 4 Scout model might not be available yet. Fallback options:
+If you get a model error, the GPT OSS 120B model might not be available yet. Fallback options:
 - `llama-3.3-70b-versatile` (current production model)
 - `llama-3.1-70b-versatile` (stable alternative)
 

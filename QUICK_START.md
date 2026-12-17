@@ -27,10 +27,10 @@ node test-llama4-scout.js
 
 Expected output:
 ```
-🧪 Testing Llama 4 Scout model integration...
-📤 Sending request to Groq API with Llama 4 Scout...
+🧪 Testing GPT OSS 120B model integration...
+📤 Sending request to Groq API with GPT OSS 120B...
 ✅ Response received!
-Model used: meta-llama/llama-4-scout-17b-16e-instruct
+Model used: openai/gpt-oss-120b
 📝 Generated Quiz:
 {
   "title": "JavaScript Basics Quiz",
@@ -72,7 +72,7 @@ Python supports multiple programming paradigms including procedural, object-orie
 
 ## 🎓 Model Info
 
-- **Model:** meta-llama/llama-4-scout-17b-16e-instruct
+- **Model:** openai/gpt-oss-120b
 - **Provider:** Groq
 - **Speed:** ~1-2 seconds per quiz
 - **Free Tier:** 30 requests/minute

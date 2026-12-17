@@ -1,14 +1,14 @@
-# 🤖 Llama 4 Scout Model Information
+# 🤖 GPT OSS 120B Model Information
 
 ## Model Details
 
-**Full Name:** `meta-llama/llama-4-scout-17b-16e-instruct`
+**Full Name:** `openai/gpt-oss-120b`
 
 **Provider:** Groq (via OpenAI-compatible API)
 
-**Size:** 17 billion parameters
+**Size:** 120 billion parameters
 
-**Type:** Instruction-tuned language model
+**Type:** Open-weight reasoning model
 
 ## Capabilities
 
@@ -33,7 +33,7 @@
 
 ```javascript
 {
-  model: 'meta-llama/llama-4-scout-17b-16e-instruct',
+  model: 'openai/gpt-oss-120b',
   temperature: 0.7,        // Creativity level (0.0-1.0)
   max_tokens: 2000,        // Maximum response length
   top_p: 1.0,              // Nucleus sampling (default)
@@ -44,11 +44,9 @@
 
 | Metric | Value | Notes |
 |--------|-------|-------|
-| Speed | ~100-200 tokens/sec | Via Groq's LPU inference |
-| Context Window | 8,192 tokens | Input + output combined |
-| Rate Limit (Free) | 30 requests/min | Groq free tier |
-| Rate Limit (Paid) | Higher | Check Groq pricing |
-| Latency | <1 second | Typical response time |
+| Application Input Limit | 4,000 characters | Applied before sending content |
+| Max Output Tokens | 2,000 | Configured in the API request |
+| Rate Limits | Varies | Check Groq account limits |
 
 ## Optimal Use Cases
 
@@ -59,12 +57,6 @@
 - Instruction-following tasks
 - Structured output (JSON, etc.)
 - Content summarization
-
-❌ **Not Ideal For:**
-- Creative writing (use larger models)
-- Complex reasoning (use 70B+ models)
-- Code generation (use specialized models)
-- Real-time chat (use faster models)
 
 ## Prompt Engineering Tips
 
@@ -114,8 +106,7 @@
 - Total: ~1300-2500 tokens per quiz
 
 ### Cost Estimation (Groq Pricing)
-- Free tier: 30 requests/min (no cost)
-- Paid tier: Check https://groq.com/pricing
+- Check current usage and pricing at https://groq.com/pricing
 
 ## Error Handling
 
@@ -139,7 +130,7 @@
 
 ## Fallback Models
 
-If Llama 4 Scout is unavailable:
+If GPT OSS 120B is unavailable:
 
 1. `llama-3.3-70b-versatile` (larger, more capable)
 2. `llama-3.1-70b-versatile` (stable, proven)
@@ -157,7 +148,7 @@ If Llama 4 Scout is unavailable:
 ### Logging
 Check backend console for:
 ```
-✅ Generated X questions using Llama 4 Scout
+✅ Generated X questions using GPT OSS 120B
 📊 PDF Stats: X pages, Y characters extracted
 ```
 
@@ -165,7 +156,7 @@ Check backend console for:
 
 - **Groq Console:** https://console.groq.com
 - **API Docs:** https://console.groq.com/docs
-- **Model Card:** https://huggingface.co/meta-llama
+- **Model Card:** https://huggingface.co/openai/gpt-oss-120b
 - **Rate Limits:** https://console.groq.com/settings/limits
 
 ## Updates

@@ -1,6 +1,6 @@
 # 📚 Documentation Index
 
-Complete guide to all documentation for the AI Quiz Generator with Llama 4 Scout integration.
+Complete guide to all documentation for the AI Quiz Generator with GPT OSS 120B integration.
 
 ## 🚀 Getting Started (Start Here!)
 
@@ -49,7 +49,7 @@ Complete guide to all documentation for the AI Quiz Generator with Llama 4 Scout
 
 ### Model Specifications
 6. **[MODEL_INFO.md](MODEL_INFO.md)** 🧠
-   - Llama 4 Scout details
+   - GPT OSS 120B details
    - API configuration
    - Performance characteristics
    - Prompt engineering tips
@@ -129,7 +129,7 @@ ai-quiz-generator/
 │   ├── models/                     # Database schemas
 │   ├── routes/                     # API routes
 │   └── services/                   # Business logic
-│       ├── aiService.js           # Groq/Llama 4
+│       ├── aiService.js           # Groq/GPT OSS 120B
 │       └── pdfService.js          # PDF extraction
 │
 └── 🎨 Frontend
@@ -191,7 +191,7 @@ ai-quiz-generator/
 # Test API connection
 cd backend && node test-groq-api.js
 
-# Test Llama 4 Scout
+# Test GPT OSS 120B
 cd backend && node test-llama4-scout.js
 
 # Start backend
@@ -209,7 +209,7 @@ backend/.env                    # Environment variables
 backend/.env.example           # Config template
 
 # AI Integration
-backend/services/aiService.js  # Llama 4 Scout integration
+backend/services/aiService.js  # GPT OSS 120B integration
 backend/services/pdfService.js # PDF text extraction
 
 # Testing

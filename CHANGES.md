@@ -1,20 +1,20 @@
-# 🔄 Changes Made - Llama 4 Scout Integration
+# 🔄 Changes Made - GPT OSS 120B Integration
 
 ## Summary
-Updated the AI Quiz Generator to use **meta-llama/llama-4-scout-17b-16e-instruct** model for text extraction and quiz generation.
+Updated the AI Quiz Generator to use **openai/gpt-oss-120b** model for text extraction and quiz generation.
 
 ## Files Modified
 
 ### 1. `backend/services/aiService.js`
 **Changes:**
-- Updated model from `llama-3.1-70b-versatile` to `meta-llama/llama-4-scout-17b-16e-instruct`
+- Updated model from `llama-3.1-70b-versatile` to `openai/gpt-oss-120b`
 - Enhanced system prompt for better educational content extraction
 - Added specialized instructions for text comprehension and question generation
-- Updated console log to indicate Llama 4 Scout usage
+- Updated console log to indicate GPT OSS 120B usage
 
 **Key Update:**
 ```javascript
-model: 'meta-llama/llama-4-scout-17b-16e-instruct'
+model: 'openai/gpt-oss-120b'
 ```
 
 ### 2. `backend/services/pdfService.js`
@@ -25,18 +25,18 @@ model: 'meta-llama/llama-4-scout-17b-16e-instruct'
 
 ### 3. `backend/.env.example`
 **Changes:**
-- Added comments about the Llama 4 Scout model
+- Added comments about the GPT OSS 120B model
 - Included link to Groq console for API key
 
 ### 4. `README.md`
 **Changes:**
-- Updated AI model reference from "Llama 3.3 70B" to "Llama 4 Scout 17B"
+- Updated AI model reference from "Llama 3.3 70B" to "GPT OSS 120B"
 - Added new section explaining the AI model choice and capabilities
 
 ## New Files Created
 
 ### 1. `backend/test-llama4-scout.js`
-**Purpose:** Test script to verify Llama 4 Scout integration
+**Purpose:** Test script to verify GPT OSS 120B integration
 **Features:**
 - Tests API connection with the new model
 - Generates sample quiz from test content
@@ -64,21 +64,20 @@ node test-llama4-scout.js
 
 ## Model Comparison
 
-| Feature | Llama 3.1 70B (Old) | Llama 4 Scout 17B (New) |
+| Feature | Llama 3.1 70B (Old) | GPT OSS 120B (New) |
 |---------|---------------------|-------------------------|
-| Parameters | 70 billion | 17 billion |
-| Specialization | General purpose | Educational/Instruction |
-| Speed | Fast | Faster (smaller model) |
-| Context | Good | Optimized for extraction |
-| Quiz Quality | High | High (specialized) |
+| Parameters | 70 billion | 120 billion |
+| Specialization | General purpose | Reasoning and instruction following |
+| Speed | Fast | Depends on Groq service load |
+| Context | Good | Application limits content to 4,000 characters |
+| Quiz Quality | High | Depends on prompt and source content |
 
-## Benefits of Llama 4 Scout
+## Benefits of GPT OSS 120B
 
-1. **Specialized for Instructions**: Better at following quiz generation formats
-2. **Faster Inference**: Smaller model = quicker responses
-3. **Educational Focus**: Optimized for learning content
-4. **Better Text Extraction**: Improved comprehension of study materials
-5. **Cost Effective**: Fewer tokens used per request
+1. **Instruction Following**: Used with the existing quiz-generation instructions
+2. **Structured Output**: The existing prompt requests the same JSON structure
+3. **Reasoning**: The model is designed for reasoning tasks
+4. **Application Compatibility**: Existing quiz types and response parsing are preserved
 
 ## Testing Checklist
 
@@ -98,7 +97,7 @@ If you need to revert to the previous model:
 1. Open `backend/services/aiService.js`
 2. Change line 103 from:
    ```javascript
-   model: 'meta-llama/llama-4-scout-17b-16e-instruct',
+   model: 'openai/gpt-oss-120b',
    ```
    to:
    ```javascript
@@ -116,8 +115,7 @@ If you need to revert to the previous model:
 
 ## Notes
 
-- The Llama 4 Scout model is optimized for instruction-following tasks
+- The GPT OSS 120B model is optimized for instruction-following tasks
 - It should provide better consistency in JSON output format
-- The smaller size means faster response times
-- Free tier rate limits (30 req/min) remain the same
+- Performance and rate limits depend on Groq service and account settings
 - All existing features and quiz types are fully compatible

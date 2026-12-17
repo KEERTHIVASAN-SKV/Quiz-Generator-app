@@ -1,6 +1,6 @@
 # ✅ Verification Checklist
 
-Use this checklist to verify the Llama 4 Scout integration is working correctly.
+Use this checklist to verify the GPT OSS 120B integration is working correctly.
 
 ## 📋 Pre-Flight Checks
 
@@ -34,13 +34,13 @@ node test-groq-api.js
 🔍 Testing Groq API Connection...
 API Key: ✅ Present
 📤 Sending request to Groq API...
-✅ SUCCESS! Groq API is working with Llama 4 Scout
-Model: meta-llama/llama-4-scout-17b-16e-instruct
+✅ SUCCESS! Groq API is working with GPT OSS 120B
+Model: openai/gpt-oss-120b
 ```
 
 - [ ] API key detected
 - [ ] Connection successful
-- [ ] Model name confirmed as Llama 4 Scout
+- [ ] Model name confirmed as GPT OSS 120B
 - [ ] Response received
 
 ### Test 2: Model Integration
@@ -51,10 +51,10 @@ node test-llama4-scout.js
 
 **Expected Output:**
 ```
-🧪 Testing Llama 4 Scout model integration...
-📤 Sending request to Groq API with Llama 4 Scout...
+🧪 Testing GPT OSS 120B model integration...
+📤 Sending request to Groq API with GPT OSS 120B...
 ✅ Response received!
-Model used: meta-llama/llama-4-scout-17b-16e-instruct
+Model used: openai/gpt-oss-120b
 Tokens used: { prompt_tokens: X, completion_tokens: Y, total_tokens: Z }
 📝 Generated Quiz:
 {
@@ -194,15 +194,15 @@ The water cycle describes how water evaporates from the surface of the earth, ri
 ## 🔍 Code Verification
 
 ### File Checks
-- [ ] `backend/services/aiService.js` uses `meta-llama/llama-4-scout-17b-16e-instruct`
+- [ ] `backend/services/aiService.js` uses `openai/gpt-oss-120b`
 - [ ] `backend/services/pdfService.js` has enhanced text cleaning
-- [ ] `backend/.env.example` mentions Llama 4 Scout
-- [ ] `README.md` references Llama 4 Scout 17B
+- [ ] `backend/.env.example` mentions GPT OSS 120B
+- [ ] `README.md` references GPT OSS 120B
 - [ ] Test files created and working
 
 ### Console Logs
 Check backend console for:
-- [ ] "✅ Generated X questions using Llama 4 Scout"
+- [ ] "✅ Generated X questions using GPT OSS 120B"
 - [ ] "📊 PDF Stats: X pages, Y characters extracted"
 - [ ] No error messages during quiz generation
 
@@ -287,7 +287,7 @@ You should be able to:
 4. ✅ Take and complete quizzes
 5. ✅ View results with explanations
 6. ✅ Save and manage quizzes
-7. ✅ See Llama 4 Scout in action
+7. ✅ See GPT OSS 120B in action
 
 ## 🐛 If Something Fails
 
@@ -310,4 +310,4 @@ You should be able to:
 
 **Checklist Version**: 1.0.0  
 **Last Updated**: March 3, 2026  
-**Model**: meta-llama/llama-4-scout-17b-16e-instruct
+**Model**: openai/gpt-oss-120b

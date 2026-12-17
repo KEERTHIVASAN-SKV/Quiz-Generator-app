@@ -29,7 +29,7 @@
 │  │  │ PDF Service   │  │ AI Service    │  │ Quiz Model  │ │  │
 │  │  │               │  │               │  │             │ │  │
 │  │  │ • pdf-parse   │  │ • Groq API    │  │ • Mongoose  │ │  │
-│  │  │ • Text clean  │  │ • Llama 4     │  │ • Schema    │ │  │
+│  │  │ • Text clean  │  │ • GPT OSS 120B     │  │ • Schema    │ │  │
 │  │  └───────────────┘  └───────────────┘  └─────────────┘ │  │
 │  │                                                          │  │
 │  └──────────────────────────────────────────────────────────┘  │
@@ -40,7 +40,7 @@
                 ▼                         ▼
     ┌───────────────────┐    ┌───────────────────────┐
     │   MongoDB         │    │   Groq API            │
-    │   Database        │    │   (Llama 4 Scout)     │
+    │   Database        │    │   (GPT OSS 120B)     │
     │                   │    │                       │
     │   • Quizzes       │    │   • Text Analysis     │
     │   • Questions     │    │   • Quiz Generation   │
@@ -92,10 +92,10 @@ User Input (PDF/Text)
         └───────┬───────┘
                 │
                 │ Groq API Call
-                │ model: llama-4-scout
+                │ model: gpt-oss-120b
                 ▼
         ┌───────────────────┐
-        │  Llama 4 Scout    │
+        │  GPT OSS 120B    │
         │  • Analyze text   │
         │  • Generate Qs    │
         │  • Create JSON    │
@@ -327,7 +327,7 @@ Groq API Response
 
 ### AI/ML
 - **Groq API** - AI inference
-- **Llama 4 Scout 17B** - Language model
+- **GPT OSS 120B** - Language model
 - **OpenAI-compatible API** - Standard interface
 
 ## Security Considerations
@@ -404,4 +404,4 @@ Groq API Response
 
 **Architecture Version**: 1.0.0  
 **Last Updated**: March 3, 2026  
-**Model**: meta-llama/llama-4-scout-17b-16e-instruct
+**Model**: openai/gpt-oss-120b

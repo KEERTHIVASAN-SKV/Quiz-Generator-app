@@ -13,7 +13,7 @@ const testGroqAPI = async() => {
 
         const response = await axios.post(
             'https://api.groq.com/openai/v1/chat/completions', {
-                model: 'meta-llama/llama-4-scout-17b-16e-instruct',
+                model: 'openai/gpt-oss-120b',
                 messages: [{
                         role: 'system',
                         content: 'You are a helpful assistant. Respond with a simple JSON array of 2 quiz questions.'
@@ -33,7 +33,7 @@ const testGroqAPI = async() => {
             }
         );
 
-        console.log('✅ SUCCESS! Groq API is working with Llama 4 Scout\n');
+        console.log('✅ SUCCESS! Groq API is working with GPT OSS 120B\n');
         console.log('Model:', response.data.model);
         console.log('Response:', response.data.choices[0].message.content);
     } catch (error) {

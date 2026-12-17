@@ -117,7 +117,7 @@ export const generateQuiz = async(content, quizType, numberOfQuestions) => {
     try {
         const response = await axios.post(
             'https://api.groq.com/openai/v1/chat/completions', {
-                model: 'meta-llama/llama-4-scout-17b-16e-instruct',
+                model: 'openai/gpt-oss-120b',
                 messages: [{
                         role: 'system',
                         content: `You are an expert quiz generator specialized in extracting key information from text and creating educational questions. Always respond with valid JSON only. Follow the exact structure provided for ${quizType} questions. Focus on important concepts, facts, and relationships in the content.`
@@ -143,7 +143,7 @@ export const generateQuiz = async(content, quizType, numberOfQuestions) => {
             throw new Error('No questions generated');
         }
 
-        console.log(`✅ Generated ${quizData.questions.length} ${quizType} questions using Llama 4 Scout`);
+        console.log(`✅ Generated ${quizData.questions.length} ${quizType} questions using GPT OSS 120B`);
 
         return quizData;
     } catch (error) {
