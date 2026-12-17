@@ -1,21 +1,31 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import Icon from './Icon';
 
-function QuizCard({ quiz, onClick }) {
+const formatLabels = {
+  'multiple-choice': 'Multiple choice',
+  'true-false': 'True or false',
+  'short-answer': 'Short answer',
+  mixed: 'Mixed practice',
+};
+
+function QuizCard({ quiz, onClick, onDelete, formatDate }) {
   return (
-    <motion.div
-      whileHover={{ scale: 1.03 }}
-      onClick={onClick}
-      className="bg-white rounded-lg shadow-md p-6 cursor-pointer hover:shadow-xl transition-shadow"
-    >
-      <h3 className="text-xl font-bold text-gray-800 mb-2">{quiz.title}</h3>
-      <p className="text-gray-600 mb-4">
-        {quiz.questions.length} questions • {quiz.quizType}
-      </p>
-      <p className="text-sm text-gray-500">
-        Created {new Date(quiz.createdAt).toLocaleDateString()}
-      </p>
-    </motion.div>
+    <article className="quiz-card">
+      <div className="quiz-card-top">
+        <span className="quiz-type-label"><Icon name="layers" size={14} />{formatLabels[quiz.quizType] || quiz.quizType}</span>
+        <button type="button" className="icon-button delete-button" onClick={onDelete} aria-label={`Delete ${quiz.title}`}>
+          <Icon name="trash" size={16} />
+        </button>
+      </div>
+      <h3>{quiz.title}</h3>
+      <div className="quiz-card-meta">
+        <span><Icon name="list" size={15} />{quiz.questions.length} questions</span>
+        <span><Icon name="clock" size={15} />{formatDate(quiz.createdAt)}</span>
+      </div>
+      <button type="button" onClick={onClick} className="quiz-card-action">
+        Open quiz <Icon name="arrow-up-right" size={16} />
+      </button>
+    </article>
   );
 }
 

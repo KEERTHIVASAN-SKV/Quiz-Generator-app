@@ -1,56 +1,58 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import AppShell from '../components/AppShell';
+import Icon from '../components/Icon';
 import { getQuizById } from '../services/api';
+
+const formatLabels = {
+  'multiple-choice': 'Multiple choice',
+  'true-false': 'True or false',
+  'short-answer': 'Short answer',
+  mixed: 'Mixed practice',
+};
 
 function QuizView() {
   const { id } = useParams();
-  const navigate = useNavigate();
   const [quiz, setQuiz] = useState(null);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState({});
   const [showResults, setShowResults] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
+    const loadQuiz = async () => {
+      setLoading(true);
+      setError('');
+      try {
+        const data = await getQuizById(id);
+        setQuiz(data);
+      } catch (requestError) {
+        setError(requestError.response?.data?.error || 'This quiz could not be opened.');
+      } finally {
+        setLoading(false);
+      }
+    };
     loadQuiz();
   }, [id]);
 
-  const loadQuiz = async () => {
-    try {
-      const data = await getQuizById(id);
-      setQuiz(data);
-    } catch (error) {
-      alert('Failed to load quiz');
-    }
+  const questions = quiz?.questions || [];
+  const question = questions[currentQuestion];
+  const answeredCount = Object.values(answers).filter((answer) => typeof answer === 'string' && answer.trim()).length;
+  const currentAnswer = answers[currentQuestion] || '';
+  const progress = questions.length ? ((currentQuestion + 1) / questions.length) * 100 : 0;
+
+  const selectAnswer = (answer) => {
+    setAnswers((previous) => ({ ...previous, [currentQuestion]: answer }));
   };
 
-  const handleAnswerSelect = (answer) => {
-    setAnswers({
-      ...answers,
-      [currentQuestion]: answer
-    });
-  };
+  const calculateScore = () => questions.reduce(
+    (score, item, index) => score + (answers[index] === item.correctAnswer ? 1 : 0),
+    0,
+  );
 
-  const calculateScore = () => {
-    let correct = 0;
-    quiz.questions.forEach((question, index) => {
-      if (answers[index] === question.correctAnswer) {
-        correct++;
-      }
-    });
-    return correct;
-  };
-
-  const handleNext = () => {
-    if (currentQuestion < quiz.questions.length - 1) {
-      setCurrentQuestion(currentQuestion + 1);
-    } else {
-      setShowResults(true);
-    }
-  };
-
-  const handlePrevious = () => {
-    setCurrentQuestion(Math.max(0, currentQuestion - 1));
+  const moveTo = (index) => {
+    setCurrentQuestion(Math.max(0, Math.min(questions.length - 1, index)));
   };
 
   const restartQuiz = () => {
@@ -59,182 +61,139 @@ function QuizView() {
     setShowResults(false);
   };
 
-  if (!quiz) return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+  if (loading) {
+    return <AppShell className="quiz-page"><div className="page-container"><div className="quiz-loading"><span className="button-spinner" />Loading your quiz…</div></div></AppShell>;
+  }
 
-  if (showResults) {
-    const score = calculateScore();
-    const percentage = ((score / quiz.questions.length) * 100).toFixed(1);
-
+  if (error || !quiz || !question) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-400 to-blue-500 py-12">
-        <div className="container mx-auto px-4 max-w-4xl">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-2xl shadow-2xl p-8"
-          >
-            <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold text-gray-800 mb-2">Quiz Complete! 🎉</h2>
-              <div className="text-6xl font-bold text-purple-600 my-4">
-                {score}/{quiz.questions.length}
-              </div>
-              <p className="text-xl text-gray-600">Score: {percentage}%</p>
-            </div>
-
-            <div className="space-y-6">
-              {quiz.questions.map((question, index) => {
-                const userAnswer = answers[index];
-                const isCorrect = userAnswer === question.correctAnswer;
-
-                return (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    className={`p-6 rounded-lg border-2 ${
-                      isCorrect ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50'
-                    }`}
-                  >
-                    <div className="flex items-start gap-3 mb-3">
-                      <span className={`text-2xl ${isCorrect ? '✅' : '❌'}`}>
-                        {isCorrect ? '✅' : '❌'}
-                      </span>
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-gray-800 mb-2">
-                          Question {index + 1}: {question.question}
-                        </h3>
-                        
-                        <div className="space-y-2 text-sm">
-                          <p>
-                            <span className="font-semibold">Your answer:</span>{' '}
-                            <span className={isCorrect ? 'text-green-700' : 'text-red-700'}>
-                              {userAnswer || 'Not answered'}
-                            </span>
-                          </p>
-                          
-                          {!isCorrect && (
-                            <p>
-                              <span className="font-semibold">Correct answer:</span>{' '}
-                              <span className="text-green-700">{question.correctAnswer}</span>
-                            </p>
-                          )}
-                          
-                          {question.explanation && (
-                            <p className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded">
-                              <span className="font-semibold">💡 Explanation:</span>{' '}
-                              {question.explanation}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-
-            <div className="flex gap-4 mt-8">
-              <button
-                onClick={restartQuiz}
-                className="flex-1 bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700"
-              >
-                Retake Quiz
-              </button>
-              <button
-                onClick={() => navigate('/library')}
-                className="flex-1 bg-gray-200 text-gray-800 py-3 rounded-lg font-semibold hover:bg-gray-300"
-              >
-                Back to Library
-              </button>
-            </div>
-          </motion.div>
+      <AppShell className="quiz-page">
+        <div className="page-container">
+          <div className="quiz-error">
+            <span className="empty-icon"><Icon name="file" size={22} /></span>
+            <h1>Quiz unavailable</h1>
+            <p>{error || 'This quiz does not contain any questions.'}</p>
+            <Link to="/library" className="button button-primary"><Icon name="arrow-left" size={16} /> Back to library</Link>
+          </div>
         </div>
-      </div>
+      </AppShell>
     );
   }
 
-  const question = quiz.questions[currentQuestion];
-  const selectedAnswer = answers[currentQuestion] || '';
+  if (showResults) {
+    const score = calculateScore();
+    const percentage = Math.round((score / questions.length) * 100);
+    return (
+      <AppShell className="quiz-page results-page">
+        <div className="page-container">
+          <div className="quiz-crumb"><Link to="/library"><Icon name="arrow-left" size={16} /> Library</Link><span>/</span><span>Review</span></div>
+          <section className="results-heading">
+            <div className="results-score-mark" style={{ '--score': `${percentage}%` }}><span>{percentage}<small>%</small></span></div>
+            <div className="results-title">
+              <p className="eyebrow"><span className="eyebrow-rule" />Session complete</p>
+              <h1>{score === questions.length ? 'Excellent work.' : 'Good work showing up.'}</h1>
+              <p>You got <strong>{score} of {questions.length}</strong> questions right. Review your answers below and keep what you learned.</p>
+            </div>
+          </section>
+          <div className="results-toolbar">
+            <h2>Answer review <span className="result-count">{questions.length}</span></h2>
+            <div className="results-actions">
+              <button type="button" className="button button-secondary" onClick={restartQuiz}><Icon name="rotate" size={16} /> Try again</button>
+              <Link to="/library" className="button button-primary">Back to library <Icon name="arrow-right" size={16} /></Link>
+            </div>
+          </div>
+          <div className="review-list">
+            {questions.map((item, index) => {
+              const isCorrect = answers[index] === item.correctAnswer;
+              return (
+                <article className={`review-item${isCorrect ? ' is-correct' : ' is-incorrect'}`} key={item._id || index}>
+                  <div className="review-status"><Icon name={isCorrect ? 'circle-check' : 'circle-x'} size={19} /></div>
+                  <div className="review-body">
+                    <span className="review-number">QUESTION {String(index + 1).padStart(2, '0')}</span>
+                    <h3>{item.question}</h3>
+                    <p className="review-answer"><span>Your answer</span><strong>{answers[index]?.trim() || 'Not answered'}</strong></p>
+                    {!isCorrect && <p className="review-answer correct-answer"><span>Correct answer</span><strong>{item.correctAnswer}</strong></p>}
+                    {item.explanation && <p className="review-explanation">{item.explanation}</p>}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </AppShell>
+    );
+  }
 
+  const format = formatLabels[quiz.quizType] || 'Practice';
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-400 to-blue-500 py-12">
-      <div className="container mx-auto px-4 max-w-3xl">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="bg-white rounded-2xl shadow-2xl p-8"
-        >
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold text-gray-800">{quiz.title}</h2>
-            <div className="flex items-center gap-4 mt-2">
-              <p className="text-gray-600">Question {currentQuestion + 1} of {quiz.questions.length}</p>
-              <span className="px-3 py-1 bg-purple-100 text-purple-700 text-xs font-semibold rounded-full">
-                {question.options?.length === 4 ? 'Multiple Choice' : 
-                 question.options?.length === 2 ? 'True/False' : 
-                 'Short Answer'}
-              </span>
-            </div>
-          </div>
+    <AppShell className="quiz-page">
+      <div className="page-container quiz-container">
+        <div className="quiz-crumb"><Link to="/library"><Icon name="arrow-left" size={16} /> Library</Link><span>/</span><span>{quiz.title}</span></div>
 
-          <div className="mb-8">
-            <h3 className="text-xl font-semibold text-gray-800 mb-4">{question.question}</h3>
-            
-            {/* Multiple choice or True/False */}
-            {question.options && question.options.length > 0 ? (
-              <div className="space-y-3">
-                {question.options.map((option, idx) => (
-                  <motion.button
-                    key={idx}
-                    whileHover={{ scale: 1.02 }}
-                    onClick={() => handleAnswerSelect(option)}
-                    className={`w-full text-left p-4 rounded-lg border-2 transition-colors ${
-                      selectedAnswer === option
-                        ? 'border-purple-500 bg-purple-50'
-                        : 'border-gray-200 hover:border-purple-300'
-                    }`}
-                  >
-                    {option}
-                  </motion.button>
-                ))}
-              </div>
-            ) : (
-              /* Short answer */
-              <div>
-                <textarea
-                  value={selectedAnswer}
-                  onChange={(e) => handleAnswerSelect(e.target.value)}
-                  rows="4"
-                  className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
-                  placeholder="Type your answer here..."
-                />
-              </div>
-            )}
-          </div>
-
-          <div className="flex justify-between items-center">
-            <button
-              onClick={handlePrevious}
-              disabled={currentQuestion === 0}
-              className="px-6 py-3 bg-gray-200 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
-            >
-              ← Previous
-            </button>
-            
-            <div className="text-sm text-gray-600">
-              {Object.keys(answers).length} of {quiz.questions.length} answered
+        <div className="quiz-workspace">
+          <aside className="question-rail">
+            <div className="rail-heading">
+              <span className="rail-label">YOUR SESSION</span>
+              <h1>{quiz.title}</h1>
+              <span className="quiz-type-label"><Icon name="layers" size={14} />{format}</span>
             </div>
-            
-            <button
-              onClick={handleNext}
-              className="px-6 py-3 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700"
-            >
-              {currentQuestion < quiz.questions.length - 1 ? 'Next →' : 'Finish Quiz'}
-            </button>
-          </div>
-        </motion.div>
+            <div className="rail-progress-copy"><span>Progress</span><strong>{answeredCount} / {questions.length} answered</strong></div>
+            <div className="progress-track"><span style={{ width: `${(answeredCount / questions.length) * 100}%` }} /></div>
+            <div className="question-index-list" aria-label="Question navigation">
+              {questions.map((item, index) => {
+                const isAnswered = Boolean(answers[index]?.trim());
+                return (
+                  <button type="button" key={item._id || index} className={`question-index${currentQuestion === index ? ' is-current' : ''}${isAnswered ? ' is-answered' : ''}`} onClick={() => moveTo(index)} aria-current={currentQuestion === index ? 'step' : undefined}>
+                    <span>{String(index + 1).padStart(2, '0')}</span>
+                    <span>Question {index + 1}</span>
+                    {isAnswered && <Icon name="check" size={15} />}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="rail-footnote"><Icon name="clock" size={15} /> Take your time. You can move between questions.</p>
+          </aside>
+
+          <section className="question-panel">
+            <div className="question-panel-top">
+              <span className="question-counter">QUESTION {String(currentQuestion + 1).padStart(2, '0')} <i /> {String(questions.length).padStart(2, '0')}</span>
+              <span className="question-format">{format}</span>
+            </div>
+            <div className="question-progress"><span style={{ width: `${progress}%` }} /></div>
+            <div className="question-content">
+              <p className="question-kicker">Take a moment to think it through.</p>
+              <h2>{question.question}</h2>
+              {question.options?.length > 0 ? (
+                <div className="answer-options" role="group" aria-label="Answer choices">
+                  {question.options.map((option, index) => (
+                    <button type="button" key={`${option}-${index}`} className={`answer-option${currentAnswer === option ? ' is-selected' : ''}`} onClick={() => selectAnswer(option)} aria-pressed={currentAnswer === option}>
+                      <span className="answer-letter">{String.fromCharCode(65 + index)}</span>
+                      <span>{option}</span>
+                      <span className="answer-check">{currentAnswer === option && <Icon name="check" size={16} />}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="short-answer-field">
+                  <label htmlFor="short-answer">Your answer</label>
+                  <textarea id="short-answer" value={currentAnswer} onChange={(event) => selectAnswer(event.target.value)} rows={5} placeholder="Write what you remember…" />
+                  <span>There’s no rush. Answer in your own words.</span>
+                </div>
+              )}
+            </div>
+            <div className="question-navigation">
+              <button type="button" className="button button-secondary" onClick={() => moveTo(currentQuestion - 1)} disabled={currentQuestion === 0}><Icon name="arrow-left" size={16} /> Previous</button>
+              <span className="nav-answer-count">{answeredCount} of {questions.length} answered</span>
+              {currentQuestion < questions.length - 1 ? (
+                <button type="button" className="button button-primary" onClick={() => moveTo(currentQuestion + 1)}>Next question <Icon name="arrow-right" size={16} /></button>
+              ) : (
+                <button type="button" className="button button-primary" onClick={() => setShowResults(true)}>Finish session <Icon name="check" size={17} /></button>
+              )}
+            </div>
+          </section>
+        </div>
       </div>
-    </div>
+    </AppShell>
   );
 }
 

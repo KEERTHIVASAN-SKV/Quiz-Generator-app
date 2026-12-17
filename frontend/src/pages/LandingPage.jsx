@@ -1,70 +1,107 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import AppShell from '../components/AppShell';
+import Icon from '../components/Icon';
+
+const steps = [
+  {
+    number: '01',
+    title: 'Bring your material',
+    description: 'Start with a class PDF, a set of notes, or a passage you want to understand better.',
+    icon: 'file',
+  },
+  {
+    number: '02',
+    title: 'Shape your practice',
+    description: 'Choose a question style and set a length that fits the time you have.',
+    icon: 'layers',
+  },
+  {
+    number: '03',
+    title: 'Learn as you go',
+    description: 'Answer at your own pace, then review explanations and revisit what needs work.',
+    icon: 'target',
+  },
+];
 
 function LandingPage() {
-  const navigate = useNavigate();
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500">
-      <div className="container mx-auto px-4 py-16">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="text-center"
-        >
-          <h1 className="text-6xl font-bold text-white mb-6">
-            AI Quiz Generator
-          </h1>
-          <p className="text-xl text-white/90 mb-12 max-w-2xl mx-auto">
-            Upload your PDFs or notes, and let AI create custom quizzes instantly.
-            Perfect for students, teachers, and lifelong learners.
-          </p>
-          
-          <div className="flex gap-4 justify-center">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => navigate('/generate')}
-              className="bg-white text-purple-600 px-8 py-4 rounded-full text-lg font-semibold shadow-lg hover:shadow-xl transition-shadow"
-            >
-              Generate Quiz Now
-            </motion.button>
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => navigate('/library')}
-              className="bg-purple-600/20 backdrop-blur-lg text-white border-2 border-white px-8 py-4 rounded-full text-lg font-semibold shadow-lg hover:shadow-xl transition-shadow"
-            >
-              View Library
-            </motion.button>
+    <AppShell className="landing-page">
+      <div className="page-container">
+        <section className="landing-hero">
+          <div className="hero-copy">
+            <p className="eyebrow"><span className="eyebrow-rule" />A clearer way to study</p>
+            <h1>Turn your notes into <em>knowledge that sticks.</em></h1>
+            <p className="hero-description">
+              Build a focused quiz from the material you already have. Practice actively,
+              find the gaps, and make your next study session count.
+            </p>
+            <div className="hero-actions">
+              <Link to="/generate" className="button button-primary">
+                Create a quiz <Icon name="arrow-up-right" size={17} />
+              </Link>
+              <Link to="/library" className="button button-secondary">
+                Browse your library <Icon name="arrow-right" size={17} />
+              </Link>
+            </div>
+            <div className="hero-note">
+              <Icon name="check" size={15} />
+              <span>PDF or text · Four practice formats · Review every answer</span>
+            </div>
           </div>
-        </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4, duration: 0.8 }}
-          className="mt-20 grid md:grid-cols-3 gap-8"
-        >
-          {[
-            { title: 'Upload Content', desc: 'PDF files or paste text directly' },
-            { title: 'Choose Type', desc: 'Multiple choice, true/false, or mixed' },
-            { title: 'Get Quiz', desc: 'AI generates questions instantly' }
-          ].map((feature, idx) => (
-            <motion.div
-              key={idx}
-              whileHover={{ y: -5 }}
-              className="bg-white/10 backdrop-blur-lg rounded-xl p-6 text-white"
-            >
-              <h3 className="text-2xl font-bold mb-3">{feature.title}</h3>
-              <p className="text-white/80">{feature.desc}</p>
-            </motion.div>
-          ))}
-        </motion.div>
+          <div className="study-preview" aria-label="Example quiz preview">
+            <div className="preview-topline">
+              <span className="preview-label">A study session</span>
+              <span className="preview-status"><span /> READY TO BEGIN</span>
+            </div>
+            <div className="preview-content">
+              <div className="preview-meta">
+                <span>INTRODUCTION TO BIOLOGY</span>
+                <span>05 QUESTIONS</span>
+              </div>
+              <p className="preview-question">Which structure is responsible for converting light energy into chemical energy?</p>
+              <div className="preview-options">
+                <div className="preview-option selected"><span className="option-letter">A</span><span>Chloroplast</span><Icon name="circle-check" size={18} /></div>
+                <div className="preview-option"><span className="option-letter">B</span><span>Mitochondrion</span></div>
+                <div className="preview-option"><span className="option-letter">C</span><span>Ribosome</span></div>
+              </div>
+            </div>
+            <div className="preview-footer">
+              <span><Icon name="clock" size={15} /> A few minutes, well spent</span>
+              <span className="preview-progress"><i /></span>
+            </div>
+          </div>
+        </section>
+
+        <section className="workflow-section" aria-labelledby="workflow-title">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">From source to study session</p>
+              <h2 id="workflow-title">A simple rhythm for better recall.</h2>
+            </div>
+            <p>Less setup. More active practice.</p>
+          </div>
+          <div className="workflow-grid">
+            {steps.map((step) => (
+              <article className="workflow-step" key={step.number}>
+                <div className="step-topline">
+                  <span className="step-number">{step.number}</span>
+                  <span className="step-icon"><Icon name={step.icon} size={19} /></span>
+                </div>
+                <h3>{step.title}</h3>
+                <p>{step.description}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="landing-bottom">
+          <p>Start with one topic. Leave with a better sense of what you know.</p>
+          <Link to="/generate" className="text-link">Make your first quiz <Icon name="arrow-right" size={16} /></Link>
+        </section>
       </div>
-    </div>
+    </AppShell>
   );
 }
 
