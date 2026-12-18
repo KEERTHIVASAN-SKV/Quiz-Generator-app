@@ -10,8 +10,15 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5001;
 
-// Middleware
-app.use(cors());
+// CORS configuration
+const corsOptions = {
+    origin: process.env.FRONTEND_URL || 'https://quiz-generator-app-iota.vercel.app',
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
+};
+
+app.use(cors(corsOptions));
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -19,32 +26,38 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/api/quiz', quizRoutes);
 
 app.get('/', (req, res) => {
-  res.json({ message: 'Quiz Generator API is running' });
+    res.json({ message: 'Quiz Generator API is running' });
 });
 
 // Error handling middleware
 app.use((err, req, res, next) => {
-  console.error('❌ Server error:', err.message);
-  
-  if (err instanceof multer.MulterError) {
-    if (err.code === 'LIMIT_FILE_SIZE') {
-      return res.status(400).json({ error: 'File size must be less than 10MB' });
+    console.error('Server error:', err.message);
+
+    if (err instanceof multer.MulterError) {
+        if (err.code === 'LIMIT_FILE_SIZE') {
+            return res.status(400).json({
+                error: 'File size must be less than 10MB'
+            });
+        }
+
+        return res.status(400).json({ error: err.message });
     }
-    return res.status(400).json({ error: err.message });
-  }
-  
-  res.status(500).json({ error: err.message || 'Internal server error' });
+
+    res.status(500).json({
+        error: err.message || 'Internal server error'
+    });
 });
 
 // MongoDB Connection
 mongoose.connect(process.env.MONGODB_URI)
-  .then(() => {
-    console.log('✅ MongoDB connected successfully');
-    app.listen(PORT, () => {
-      console.log(`✅ Server running on port ${PORT}`);
+    .then(() => {
+        console.log('MongoDB connected successfully');
+
+        app.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
+    })
+    .catch((error) => {
+        console.error('MongoDB connection error:', error);
+        process.exit(1);
     });
-  })
-  .catch((error) => {
-    console.error('❌ MongoDB connection error:', error);
-    process.exit(1);
-  });
