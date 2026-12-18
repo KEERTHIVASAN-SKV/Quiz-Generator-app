@@ -1,12 +1,10 @@
 {
-  "version": 2,
-  "buildCommand": "npm --prefix frontend run build",
-  "outputDirectory": "frontend/dist",
-  "installCommand": "npm ci --prefix frontend",
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/"
-    }
-  ]
+    "version": 2,
+    "buildCommand": "npm --prefix frontend run build",
+    "outputDirectory": "frontend/dist",
+    "installCommand": "npm install --prefix frontend",
+    "rewrites": [{
+        "source": "/(.*)",
+        "destination": "/"
+    }]
 }
