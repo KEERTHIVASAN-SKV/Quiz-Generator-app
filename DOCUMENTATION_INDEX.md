@@ -87,10 +87,9 @@ Complete guide to all documentation for the AI Quiz Generator with GPT OSS 120B 
 
 ### Deployment Guide
 9. **[DEPLOYMENT.md](DEPLOYMENT.md)** 🌐
-   - Production deployment
-   - Environment setup
-   - Platform-specific guides
-   - Configuration tips
+   - Vercel frontend and Render backend deployment
+   - MongoDB Atlas and production environment setup
+   - Deployment verification and troubleshooting
 
 ## 🤝 Contributing
 

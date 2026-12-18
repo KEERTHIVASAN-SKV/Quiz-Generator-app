@@ -105,6 +105,10 @@ NODE_ENV=development
 
 **Free Tier**: 30 requests/minute - perfect for development!
 
+## 🚀 Production Deployment
+
+Deploy the frontend to Vercel and the backend to Render, with MongoDB Atlas as the database. Configure `MONGODB_URI` and `GROQ_API_KEY` in Render's environment settings, and set `VITE_API_URL` in Vercel to `https://<your-render-service>.onrender.com/api`. Do not commit `.env` files or secrets. See [DEPLOYMENT.md](DEPLOYMENT.md) for the full setup and verification steps.
+
 ## 🚀 Running the Application
 
 ### Start Backend Server
@@ -204,6 +208,7 @@ ai-quiz-generator/
 | `MONGODB_URI` | MongoDB connection string | Yes |
 | `GROQ_API_KEY` | Groq API key for AI generation | Yes |
 | `NODE_ENV` | Environment (development/production) | No |
+| `VITE_API_URL` | Frontend API base URL (production: Render URL ending in `/api`) | Production |
 
 ## 🎯 API Endpoints
 

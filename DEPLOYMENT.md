@@ -1,237 +1,65 @@
-# Deployment Guide
+# Deployment Guide: Vercel + Render
 
-## Prerequisites
-- GitHub account
-- MongoDB Atlas account (for cloud database)
-- Vercel/Netlify account (for frontend)
-- Railway/Render account (for backend)
+The frontend is a static Vite site hosted on Vercel. The Express API and its MongoDB connection run as a web service on Render. MongoDB Atlas remains the database.
 
-## Option 1: Deploy to Vercel + Railway
+## Before deploying
 
-### Backend (Railway)
+- Push the project to a GitHub repository.
+- Have your MongoDB Atlas connection string and Groq API key ready.
+- Do not commit `.env` files or put secrets in Vercel's frontend environment variables. Configure secrets in the Render dashboard.
 
-1. **Create Railway Account**
-   - Visit [railway.app](https://railway.app)
-   - Sign up with GitHub
+## 1. Deploy the backend to Render
 
-2. **Deploy Backend**
-   ```bash
-   # Install Railway CLI
-   npm install -g @railway/cli
-   
-   # Login
-   railway login
-   
-   # Initialize project
-   cd backend
-   railway init
-   
-   # Add environment variables
-   railway variables set MONGODB_URI=your_mongodb_uri
-   railway variables set GROQ_API_KEY=your_groq_key
-   railway variables set PORT=5001
-   
-   # Deploy
-   railway up
-   ```
+1. In Render, choose **New → Blueprint** and connect the repository. Render reads the included `render.yaml`. Alternatively, create a **Web Service** with the repository root directory set to `backend`, build command `npm ci`, and start command `npm start`.
+2. In the Render service's **Environment** settings, add:
+   - `MONGODB_URI`: the Atlas connection string, with the database name included.
+   - `GROQ_API_KEY`: your Groq API key.
+   `NODE_ENV` is set to `production` by the Blueprint. Render supplies `PORT` automatically; do not hard-code it.
+3. In Atlas **Network Access**, permit connections from Render. If your Render plan/service has no fixed outbound IPs, Atlas may require `0.0.0.0/0`; use a strong database password and restrict database-user permissions.
+4. Wait for the service to become healthy. Its root URL should return a JSON message such as `https://your-service.onrender.com/`.
 
-3. **Get Backend URL**
-   - Copy the generated URL (e.g., `https://your-app.railway.app`)
+## 2. Deploy the frontend to Vercel
 
-### Frontend (Vercel)
+1. In Vercel, import the same GitHub repository and leave the project root directory at the repository root. The included `vercel.json` builds and serves `frontend/dist`.
+2. In the Vercel project's **Settings → Environment Variables**, set:
+   - `VITE_API_URL` = `https://your-service.onrender.com/api`
+   Use the actual Render service URL, without a trailing slash.
+3. Apply the variable to the Production environment (and Preview if needed), then deploy or redeploy. Vite embeds `VITE_*` variables during the build, so changing the value requires a new deployment.
 
-1. **Update API URL**
-   - Edit `frontend/src/services/api.js`
-   - Change `API_URL` to your Railway backend URL
+## 3. Verify
 
-2. **Deploy to Vercel**
-   ```bash
-   # Install Vercel CLI
-   npm install -g vercel
-   
-   # Login
-   vercel login
-   
-   # Deploy
-   cd frontend
-   vercel
-   ```
+- Open the Vercel deployment and confirm the app loads.
+- Open `https://your-service.onrender.com/` and confirm the API responds.
+- Generate a quiz and check that it is saved and listed, confirming both the Groq API and Atlas connection work.
+- Check the Render service logs and browser console if requests fail.
 
-## Option 2: Deploy to Render
+## Local development
 
-### Backend
+Create `backend/.env` for local use:
 
-1. **Create Render Account**
-   - Visit [render.com](https://render.com)
-   - Sign up with GitHub
-
-2. **Create Web Service**
-   - Click "New +" → "Web Service"
-   - Connect your GitHub repository
-   - Select `backend` directory
-   - Build Command: `npm install`
-   - Start Command: `npm start`
-
-3. **Add Environment Variables**
-   - MONGODB_URI
-   - GROQ_API_KEY
-   - PORT=5001
-
-### Frontend
-
-1. **Create Static Site**
-   - Click "New +" → "Static Site"
-   - Connect your GitHub repository
-   - Select `frontend` directory
-   - Build Command: `npm run build`
-   - Publish Directory: `dist`
-
-## MongoDB Atlas Setup
-
-1. **Create Account**
-   - Visit [mongodb.com/cloud/atlas](https://www.mongodb.com/cloud/atlas)
-   - Sign up for free
-
-2. **Create Cluster**
-   - Choose free tier (M0)
-   - Select region closest to your users
-   - Create cluster
-
-3. **Get Connection String**
-   - Click "Connect"
-   - Choose "Connect your application"
-   - Copy connection string
-   - Replace `<password>` with your database password
-
-4. **Whitelist IP**
-   - Go to Network Access
-   - Add IP Address
-   - Allow access from anywhere (0.0.0.0/0) for development
-
-## Environment Variables
-
-### Backend
 ```env
 PORT=5001
-MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/quiz-generator
+MONGODB_URI=mongodb://localhost:27017/quiz-generator
 GROQ_API_KEY=your_groq_api_key
-NODE_ENV=production
+NODE_ENV=development
 ```
 
-### Frontend
-Update `frontend/src/services/api.js`:
-```javascript
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
-```
-
-Add `.env` in frontend:
-```env
-VITE_API_URL=https://your-backend-url.com/api
-```
-
-## Post-Deployment Checklist
-
-- [ ] Backend is accessible
-- [ ] Frontend is accessible
-- [ ] MongoDB connection works
-- [ ] Quiz generation works
-- [ ] PDF upload works
-- [ ] Quiz library loads
-- [ ] CORS is configured correctly
-- [ ] Environment variables are set
-- [ ] API key is valid
+To use Atlas locally instead, set `MONGODB_URI` to your Atlas connection string in this untracked file. For a local frontend, `VITE_API_URL` is optional and defaults to `http://localhost:5001/api`.
 
 ## Troubleshooting
 
-### CORS Errors
-Add your frontend URL to CORS whitelist in `backend/server.js`:
-```javascript
-app.use(cors({
-  origin: ['https://your-frontend-url.com']
-}));
-```
+### The frontend cannot reach the API
 
-### MongoDB Connection Timeout
-- Check IP whitelist in MongoDB Atlas
-- Verify connection string
-- Ensure network access is configured
+- Confirm `VITE_API_URL` is the Render URL followed by `/api`, with no trailing slash.
+- Redeploy Vercel after changing `VITE_API_URL`.
+- Check the browser console and Render logs for CORS or server errors.
 
-### API Key Issues
-- Verify Groq API key is correct
-- Check rate limits
-- Ensure key has proper permissions
+### The backend does not start or connect to Atlas
 
-## Custom Domain (Optional)
+- Confirm `MONGODB_URI` and `GROQ_API_KEY` are set in Render's environment settings, not just in a local `.env`.
+- Verify the Atlas database username/password and Network Access settings.
+- Check Render logs for the startup error. The service listens on the `PORT` provided by Render.
 
-### Vercel
-1. Go to project settings
-2. Add custom domain
-3. Update DNS records
+## Updating the deployment
 
-### Render
-1. Go to service settings
-2. Add custom domain
-3. Update DNS records
-
-## Monitoring
-
-### Backend Logs
-- Railway: `railway logs`
-- Render: View logs in dashboard
-
-### Frontend Logs
-- Vercel: View logs in dashboard
-- Check browser console for errors
-
-## Backup Strategy
-
-1. **Database Backups**
-   - MongoDB Atlas provides automatic backups
-   - Export data regularly
-
-2. **Code Backups**
-   - Push to GitHub regularly
-   - Tag releases
-
-## Security Checklist
-
-- [ ] Environment variables are not committed
-- [ ] API keys are secure
-- [ ] CORS is properly configured
-- [ ] Rate limiting is enabled
-- [ ] Input validation is in place
-- [ ] File upload limits are set
-- [ ] HTTPS is enabled
-
-## Cost Estimation
-
-### Free Tier
-- MongoDB Atlas: 512MB storage (free)
-- Groq API: 30 req/min (free)
-- Vercel: Unlimited deployments (free)
-- Railway: $5 credit/month (free)
-
-### Paid Tier (if needed)
-- MongoDB Atlas: $9/month (M10)
-- Railway: $5/month per service
-- Vercel: $20/month (Pro)
-
-## Support
-
-For deployment issues:
-1. Check logs
-2. Verify environment variables
-3. Test API endpoints
-4. Check GitHub Issues
-5. Contact support
-
-## Updates
-
-To update deployed application:
-```bash
-# Push to GitHub
-git push origin main
-
-# Auto-deploys on Vercel/Railway
-# Or manually redeploy from dashboard
-```
+Push changes to the connected GitHub branch. Vercel and Render can automatically build and deploy their respective projects.
